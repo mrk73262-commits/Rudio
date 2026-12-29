@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApnaStore — Instagram Reselling Catalog & UPI Checkout</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col">
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-rose-600 text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm">
+          AS
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">ApnaStore Resell</h1>
+          <p class="text-[11px] sm:text-xs text-emerald-700 font-medium truncate">Free Shipping ₹499+ • Instant UPI & WhatsApp</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="openSettingsBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-xs sm:text-sm font-medium text-stone-700 transition"
+          aria-label="UPI aur WhatsApp settings"
+        >
+          UPI Setup
+        </button>
+        <button
+          id="openCartBtn"
+          type="button"
+          class="relative px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition shadow-sm"
+        >
+          <span>Cart</span>
+          <span id="cartBadge" class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Category Tabs -->
+    <div class="max-w-6xl mx-auto px-4 pb-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+      <div class="relative flex-1">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Kurti, dupatta set, spice rack, plate stand search karein..."
+          class="w-full rounded-xl border border-stone-200 bg-stone-50 focus:bg-white px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition"
+        />
+      </div>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Categories">
+        <button data-category="all" class="cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white whitespace-nowrap transition">
+          All (8)
+        </button>
+        <button data-category="ethnic" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 whitespace-nowrap transition">
+          Ethnic Sets
+        </button>
+        <button data-category="kitchen" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 whitespace-nowrap transition">
+          Kitchen Organizers
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Strip -->
+  <section class="bg-gradient-to-r from-rose-50 via-amber-50 to-stone-100 border-b border-stone-200/70">
+    <div class="max-w-6xl mx-auto px-4 py-6 sm:py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white text-rose-700 text-xs font-semibold border border-rose-200">
+          Instagram Reselling Catalog • Zero Hosting Cost
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900">
+          Best-Selling Ethnic Sets & Home Organizers
+        </h2>
+        <p class="text-sm text-stone-600">
+          Size ya color chunein, cart mein add karein, UPI se pay karein aur 1 tap mein WhatsApp par order slip bhejein.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-medium text-stone-700">
+        <div class="bg-white/90 border border-stone-200 rounded-xl px-3 py-2">
+          <span class="block text-[10px] uppercase text-stone-400">Free Delivery</span>
+          <strong class="text-emerald-700">₹499+ Orders</strong>
+        </div>
+        <div class="bg-white/90 border border-stone-200 rounded-xl px-3 py-2">
+          <span class="block text-[10px] uppercase text-stone-400">Payment</span>
+          <strong>UPI / GPay / PhonePe</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast / Status Banner -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium shadow-lg">
+    Updated
+  </div>
+
+  <!-- Product Catalog Grid -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+    <div id="emptyState" class="hidden text-center py-16">
+      <p class="text-stone-500 font-medium">Koi product match nahi hua. Dusra keyword try karein.</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-stone-200 mt-8">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>ApnaStore Resell • Free GitHub Pages / Netlify / Vercel ready single-file catalog.</p>
+      <p id="footerSellerInfo">UPI: apnastore@upi • WhatsApp: +91 98765 43210</p>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer Backdrop -->
+  <div id="cartBackdrop" class="fixed inset-0 z-40 bg-black/40 hidden"></div>
+
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-bold">Aapka Cart</h3>
+        <p id="freeShipMsg" class="text-xs text-stone-500">₹499 par Free Shipping</p>
+      </div>
+      <button id="closeCartBtn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-600 font-semibold">✕</button>
+    </div>
+
+    <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+    <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-3">
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-stone-600">Subtotal</span>
+        <span id="cartSubtotal" class="font-bold text-stone-900">₹0</span>
+      </div>
+      <div class="flex items-center justify-between text-sm">
+        <span class="text-stone-600">Shipping</span>
+        <span id="cartShipping" class="font-semibold text-emerald-700">FREE</span>
+      </div>
+      <div class="flex items-center justify-between text-base border-t border-stone-200 pt-2.5">
+        <span class="font-bold">Total Payable</span>
+        <span id="cartTotal" class="font-extrabold text-rose-600">₹0</span>
+      </div>
+      <button
+        id="proceedCheckoutBtn"
+        type="button"
+        disabled
+        class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-stone-300 text-white font-bold text-sm transition"
+      >
+        UPI Payment & WhatsApp Order
+      </button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between sticky top-0 bg-white">
+        <div>
+          <h3 class="text-base font-bold">UPI Payment & Order Slip</h3>
+          <p class="text-xs text-stone-500">Pay karein aur screenshot ke saath WhatsApp order bhejein</p>
+        </div>
+        <button id="closeCheckoutBtn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-600 font-semibold">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Customer Naam *</label>
+            <input id="custName" type="text" placeholder="e.g. Priya Sharma" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Phone / WhatsApp *</label>
+            <input id="custPhone" type="tel" placeholder="9876543210" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-rose-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Delivery Address & Pin Code *</label>
+          <textarea id="custAddress" rows="2" placeholder="House no, street, city, pin code" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-rose-500"></textarea>
+        </div>
+
+        <!-- UPI Box -->
+        <div class="rounded-2xl bg-stone-50 border border-stone-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs text-stone-500">UPI ID</p>
+              <p id="upiDisplay" class="text-sm font-bold text-stone-900">apnastore@upi</p>
+            </div>
+            <button id="copyUpiBtn" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">
+              Copy UPI
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4 pt-1">
+            <!-- Inline SVG QR Preview -->
+            <div class="bg-white p-2.5 rounded-xl border border-stone-200 shrink-0">
+              <svg id="qrSvg" width="112" height="112" viewBox="0 0 112 112" class="block" aria-label="UPI QR Code Preview">
+                <rect width="112" height="112" fill="#ffffff" />
+                <rect x="8" y="8" width="28" height="28" rx="4" fill="#1c1917" />
+                <rect x="14" y="14" width="16" height="16" rx="2" fill="#ffffff" />
+                <rect x="18" y="18" width="8" height="8" fill="#1c1917" />
+                <rect x="76" y="8" width="28" height="28" rx="4" fill="#1c1917" />
+                <rect x="82" y="14" width="16" height="16" rx="2" fill="#ffffff" />
+                <rect x="86" y="18" width="8" height="8" fill="#1c1917" />
+                <rect x="8" y="76" width="28" height="28" rx="4" fill="#1c1917" />
+                <rect x="14" y="82" width="16" height="16" rx="2" fill="#ffffff" />
+                <rect x="18" y="86" width="8" height="8" fill="#1c1917" />
+                <g id="qrCells" fill="#1c1917"></g>
+              </svg>
+            </div>
+            <div class="text-xs text-stone-600 space-y-1.5 flex-1">
+              <p class="font-semibold text-stone-900">Amount: <span id="modalTotal" class="text-rose-600">₹0</span></p>
+              <p>GPay, PhonePe, Paytm ya BHIM se scan karein ya UPI app open karein.</p>
+              <a id="upiIntentLink" href="#" class="inline-block px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">
+                Open UPI App
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="sendWhatsAppBtn"
+          type="button"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition"
+        >
+          WhatsApp Par Order Message Bhejein
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPI & WhatsApp Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-stone-200">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+        <h3 class="text-base font-bold">Seller UPI & WhatsApp Setup</h3>
+        <button id="closeSettingsBtn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-600 font-semibold">✕</button>
+      </div>
+      <form id="settingsForm" class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Aapki UPI ID</label>
+          <input id="cfgUpi" type="text" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">WhatsApp Number (with 91)</label>
+          <input id="cfgWa" type="text" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Store Name</label>
+          <input id="cfgStore" type="text" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-rose-500" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 text-white text-sm font-bold hover:bg-stone-800">
+          Save Settings
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Catalog data from the conversation's 8 products
+    const PRODUCTS = [
+      {
+        id: 'kurti-jashnnora',
+        name: "JashnNora's Women Kurta and Dupatta Pant Set",
+        category: 'ethnic',
+        price: 290,
+        tag: 'Top Seller',
+        colors: ['Mustard', 'Maroon', 'Teal'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        accent: 'from-amber-200 to-rose-200',
+        note: 'Cotton blend embroidered kurta, pant & 2.25m dupatta'
+      },
+      {
+        id: 'ethnic-embroidery-set',
+        name: 'Womens Ethnic Embroidery Top Pant And Dupatta Set',
+        category: 'ethnic',
+        price: 490,
+        tag: 'Festive Pick',
+        colors: ['Ivory', 'Sage', 'Wine'],
+        sizes: ['M', 'L', 'XL', 'XXL'],
+        accent: 'from-emerald-100 to-stone-200',
+        note: 'Khadi cotton set with detailed yoke embroidery'
+      },
+      {
+        id: 'rayon-straight-set',
+        name: 'Designer Women Reyon Straight Embrodered Kurti Pant Dupatta Set',
+        category: 'ethnic',
+        price: 472,
+        tag: 'Party Wear',
+        colors: ['Navy', 'Rosewood', 'Olive'],
+        sizes: ['S', 'M', 'L', 'XL'],
+        accent: 'from-indigo-100 to-pink-100',
+        note: 'Rayon kurti-pant with chanderi silk floral dupatta'
+      },
+      {
+        id: 'kurti-bottomwear-set',
+        name: 'Kurti with Dupatta & Bottomwear',
+        category: 'ethnic',
+        price: 495,
+        tag: 'Daily Value',
+        colors: ['Floral Blue', 'Peach'],
+        sizes: ['M', 'L', 'XL'],
+        accent: 'from-sky-100 to-amber-100',
+        note: 'Straight calf-length floral print rayon ensemble'
+      },
+      {
+        id: 'ss-2tier-duo',
+        name: 'Stainless Steel 2-Tier Storage Duo',
+        category: 'kitchen',
+        price: 273,
+        tag: 'Low Return',
+        colors: ['Silver'],
+        sizes: ['Combo'],
+        accent: 'from-slate-200 to-zinc-100',
+        note: 'Rust-resistant countertop rack + wall-mount shelf'
+      },
+      {
+        id: 'wooden-3shelf-rack',
+        name: '3 Shelf Kitchen Organizer & Masala Rack',
+        category: 'kitchen',
+        price: 232,
+        tag: 'Repeat Buy',
+        colors: ['Walnut', 'Natural'],
+        sizes: ['Standard'],
+        accent: 'from-amber-100 to-stone-200',
+        note: 'Compact 3-tier step rack for jars & cosmetics'
+      },
+      {
+        id: 'plate-stand-9sec',
+        name: 'Premium 9-Section Plate Stand',
+        category: 'kitchen',
+        price: 159,
+        tag: 'Budget Hit',
+        colors: ['Chrome', 'Matte Black'],
+        sizes: ['9-Slot'],
+        accent: 'from-stone-200 to-neutral-100',
+        note: 'Rust-proof dish organizer for quick utility sales'
+      },
+      {
+        id: 'wooden-3tier-storage',
+        name: 'Wooden 3 Tier Kitchen Storage Rack',
+        category: 'kitchen',
+        price: 219,
+        tag: 'Countertop',
+        colors: ['Oak', 'Dark Brown'],
+        sizes: ['3-Tier'],
+        accent: 'from-orange-100 to-stone-200',
+        note: 'Sturdy spice jar & tea-coffee container rack'
+      }
+    ];
+
+    const FREE_SHIPPING_THRESHOLD = 499;
+    const SHIPPING_FEE = 49;
+
+    const state = {
+      category: 'all',
+      search: '',
+      cart: [],
+      config: {
+        upi: 'apnastore@upi',
+        whatsapp: '919876543210',
+        storeName: 'ApnaStore Resell'
+      }
+    };
+
+    // Load saved config & cart safely
+    try {
+      const savedCfg = JSON.parse(localStorage.getItem('apnastore_cfg') || 'null');
+      if (savedCfg) state.config = { ...state.config, ...savedCfg };
+      const savedCart = JSON.parse(localStorage.getItem('apnastore_cart') || '[]');
+      if (Array.isArray(savedCart)) state.cart = savedCart;
+    } catch (_) {}
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('apnastore_cfg', JSON.stringify(state.config));
+        localStorage.setItem('apnastore_cart', JSON.stringify(state.cart));
+      } catch (_) {}
+    }
+
+    function renderConfigUI() {
+      document.querySelector('h1').textContent = state.config.storeName;
+      document.getElementById('upiDisplay').textContent = state.config.upi;
+      document.getElementById('footerSellerInfo').textContent =
+        `UPI: ${state.config.upi} • WhatsApp: +${state.config.whatsapp}`;
+      document.getElementById('cfgUpi').value = state.config.upi;
+      document.getElementById('cfgWa').value = state.config.whatsapp;
+      document.getElementById('cfgStore').value = state.config.storeName;
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      const empty = document.getElementById('emptyState');
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = PRODUCTS.filter((p) => {
+        const catOk = state.category === 'all' || p.category === state.category;
+        const searchOk =
+          !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.note.toLowerCase().includes(q) ||
+          p.tag.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+
+      empty.classList.toggle('hidden', filtered.length > 0);
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const colorOpts = p.colors.map((c) => `<option value="${c}">${c}</option>`).join('');
+          const sizeOpts = p.sizes.map((s) => `<option value="${s}">${s}</option>`).join('');
+          return `
+            <article class="bg-white rounded-2xl border border-stone-200 overflow-hidden flex flex-col shadow-sm hover:shadow-md transition">
+              <div class="h-36 bg-gradient-to-br ${p.accent} p-4 flex flex-col justify-between relative">
+                <span class="self-start px-2.5 py-0.5 rounded-full bg-white/90 text-stone-800 text-[11px] font-bold">
+                  ${p.tag}
+                </span>
+                <div class="text-right">
+                  <span class="inline-block px-3 py-1 rounded-xl bg-stone-900 text-white text-sm font-extrabold">
+                    ₹${p.price}
+                  </span>
+                </div>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <h3 class="text-sm font-bold text-stone-900 leading-snug">${p.name}</h3>
+                  <p class="text-xs text-stone-500 mt-1">${p.note}</p>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="grid grid-cols-2 gap-2">
+                    <select id="color-${p.id}" class="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1.5 text-xs font-medium outline-none focus:border-rose-500">
+                      ${colorOpts}
+                    </select>
+                    <select id="size-${p.id}" class="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1.5 text-xs font-medium outline-none focus:border-rose-500">
+                      ${sizeOpts}
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="addToCart('${p.id}')"
+                    class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
+                  >
+                    Add to Cart • ₹${p.price}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function addToCart(productId) {
+      const prod = PRODUCTS.find((p) => p.id === productId);
+      if (!prod) return;
+      const color = document.getElementById(`color-${productId}`)?.value || prod.colors[0];
+      const size = document.getElementById(`size-${productId}`)?.value || prod.sizes[0];
+      const key = `${prod.id}__${color}__${size}`;
+
+      const existing = state.cart.find((item) => item.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          key,
+          id: prod.id,
+          name: prod.name,
+          price: prod.price,
+          color,
+          size,
+          qty: 1
+        });
+      }
+      saveState();
+      renderCart();
+      showToast(`${prod.name} cart mein add hua`);
+    }
+
+    function updateQty(key, delta) {
+      const idx = state.cart.findIndex((i) => i.key === key);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState();
+      renderCart();
+    }
+
+    function renderCart() {
+      const badge = document.getElementById('cartBadge');
+      const container = document.getElementById('cartItems');
+      const subtotalEl = document.getElementById('cartSubtotal');
+      const shippingEl = document.getElementById('cartShipping');
+      const totalEl = document.getElementById('cartTotal');
+      const freeMsg = document.getElementById('freeShipMsg');
+      const checkoutBtn = document.getElementById('proceedCheckoutBtn');
+
+      const totalQty = state.cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const isFree = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD;
+      const shipping = isFree ? 0 : SHIPPING_FEE;
+      const total = subtotal + shipping;
+
+      badge.textContent = String(totalQty);
+      subtotalEl.textContent = `₹${subtotal}`;
+      shippingEl.textContent = shipping === 0 ? 'FREE' : `₹${shipping}`;
+      totalEl.textContent = `₹${total}`;
+
+      if (subtotal === 0) {
+        freeMsg.textContent = `₹${FREE_SHIPPING_THRESHOLD} par Free Shipping`;
+      } else if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+        freeMsg.textContent = '🎉 Free Shipping unlocked!';
+      } else {
+        freeMsg.textContent = `₹${FREE_SHIPPING_THRESHOLD - subtotal} aur add karein Free Shipping ke liye`;
+      }
+
+      checkoutBtn.disabled = state.cart.length === 0;
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `<p class="text-sm text-stone-500 text-center py-10">Aapka cart khali hai.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.cart
+        .map(
+          (item) => `
+          <div class="rounded-xl border border-stone-200 p-3 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-stone-900 truncate">${item.name}</p>
+              <p class="text-xs text-stone-500">${item.color} • Size ${item.size} • ₹${item.price} each</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateQty('${item.key}', -1)" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-sm">-</button>
+              <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+              <button type="button" onclick="updateQty('${item.key}', 1)" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-sm">+</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function generateQrPattern(seedText) {
+      const group = document.getElementById('qrCells');
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const rects = [];
+      for (let r = 0; r < 11; r++) {
+        for (let c = 0; c < 11; c++) {
+          const inCorner =
+            (r < 4 && c < 4) || (r < 4 && c > 6) || (r > 6 && c < 4);
+          if (inCorner) continue;
+          const bit = ((hash >>> ((r * 7 + c * 3) % 24)) ^ (r * 13 + c * 5)) & 1;
+          if (bit) {
+            rects.push(`<rect x="${10 + c * 8.5}" y="${10 + r * 8.5}" width="6.5" height="6.5" rx="1"/>`);
+          }
+        }
+      }
+      group.innerHTML = rects.join('');
+    }
+
+    function openDrawer(open) {
+      document.getElementById('cartBackdrop').classList.toggle('hidden', !open);
+      document.getElementById('cartDrawer').classList.toggle('translate-x-full', !open);
+    }
+
+    function openCheckout() {
+      const subtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+      const total = subtotal + shipping;
+      document.getElementById('modalTotal').textContent = `₹${total}`;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(state.config.upi)}&pn=${encodeURIComponent(state.config.storeName)}&am=${total}&cu=INR`;
+      document.getElementById('upiIntentLink').href = upiUrl;
+      generateQrPattern(`${state.config.upi}:${total}`);
+      const modal = document.getElementById('checkoutModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCheckout() {
+      const modal = document.getElementById('checkoutModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Event bindings
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.category = btn.dataset.category;
+        document.querySelectorAll('.cat-btn').forEach((b) => {
+          b.className = 'cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 whitespace-nowrap transition';
+        });
+        btn.className = 'cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white whitespace-nowrap transition';
+        renderCatalog();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById('openCartBtn').addEventListener('click', () => openDrawer(true));
+    document.getElementById('closeCartBtn').addEventListener('click', () => openDrawer(false));
+    document.getElementById('cartBackdrop').addEventListener('click', () => openDrawer(false));
+    document.getElementById('proceedCheckoutBtn').addEventListener('click', () => {
+      openDrawer(false);
+      openCheckout();
+    });
+    document.getElementById('closeCheckoutBtn').addEventListener('click', closeCheckout);
+
+    document.getElementById('copyUpiBtn').addEventListener('click', () => {
+      const text = state.config.upi;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('UPI ID copy ho gaya');
+      } catch (_) {
+        showToast('UPI ID manually copy karein');
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('sendWhatsAppBtn').addEventListener('click', () => {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const addr = document.getElementById('custAddress').value.trim();
+      if (!name || !phone || !addr) {
+        showToast('Naam, phone aur address bharna zaroori hai');
+        return;
+      }
+
+      const subtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+      const total = subtotal + shipping;
+
+      const lines = state.cart.map(
+        (i, idx) => `${idx + 1}. ${i.name} (${i.color}, ${i.size}) x${i.qty} = ₹${i.price * i.qty}`
+      );
+
+      const message = [
+        `Namaste *${state.config.storeName}*, naya order:`,
+        ...lines,
+        `Shipping: ${shipping === 0 ? 'FREE' : '₹' + shipping}`,
+        `*Total: ₹${total}*`,
+        `UPI ID Paid To: ${state.config.upi}`,
+        `Customer: ${name} (${phone})`,
+        `Address: ${addr}`
+      ].join('\n');
+
+      const waDigits = state.config.whatsapp.replace(/\D/g, '');
+      const url = `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    // Settings modal
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.config.upi = document.getElementById('cfgUpi').value.trim() || state.config.upi;
+      state.config.whatsapp = document.getElementById('cfgWa').value.trim() || state.config.whatsapp;
+      state.config.storeName = document.getElementById('cfgStore').value.trim() || state.config.storeName;
+      saveState();
+      renderConfigUI();
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+      showToast('UPI & WhatsApp settings save ho gaye');
+    });
+
+    // Init
+    renderConfigUI();
+    renderCatalog();
+    renderCart();
+  </script>
+</body>
+</html>
